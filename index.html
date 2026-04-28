@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alien X | Universo Celestialsapien</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --verde-alien: #00ff80;
+            --verde-escuro: #003322;
+            --preto-espaco: #020208;
+            --branco-estrela: #e8ffe8;
+            --azul-serena: #4488ff;
+            --vermelho-bellicus: #ff3333;
+            --dourado: #ffcc00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: var(--preto-espaco);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: crosshair;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ======= CANVAS PARA ESTRELAS E NEBULOSAS ======= */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ======= CONTAINER PRINCIPAL ======= */
+        .universe {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* ======= HEADER COM OMNITRIX ======= */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            animation: slideDown 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .omnitrix-icon {
+            width: 60px;
+            height: 60px;
+            position: relative;
+        }
+
+        .omnitrix-icon svg {
+            width: 100%;
+            height: 100%;
+            animation: omnitrixPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes omnitrixPulse {
+            0%,
+            100% {
+                filter: drop-shadow(0 0 15px rgba(0, 255, 128, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 35px rgba(0, 255, 128, 1));
+            }
+        }
+
+        .logo-text {
+            text-align: center;
+        }
+
+        .logo-text h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(180deg, #ffffff 0%, #00ff80 40%, #004420 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 8px;
+            filter: drop-shadow(0 0 30px rgba(0, 255, 128, 0.5));
+            line-height: 1.1;
+        }
+
+        .logo-text .species {
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            color: var(--verde-alien);
+            opacity: 0.7;
+            display: block;
+            margin-top: 2px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ======= ALIEN X MODELO 3D-LIKE ======= */
+        .alien-showcase {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0 40px;
+            position: relative;
+            animation: fadeInScale 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .alien-figure {
+            position: relative;
+            width: 220px;
+            height: 350px;
+            cursor: pointer;
+            transition: transform 0.3s, filter 0.5s;
+            animation: cosmicFloat 4s ease-in-out infinite;
+        }
+
+        .alien-figure:hover {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 60px rgba(0, 255, 128, 0.9));
+        }
+
+        .alien-figure:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes cosmicFloat {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            25% {
+                transform: translateY(-12px) rotate(-1deg);
+            }
+            75% {
+                transform: translateY(-12px) rotate(1deg);
+            }
+        }
+
+        .alien-figure svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Glow aura */
+        .aura-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 380px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 255, 128, 0.2);
+            animation: auraSpin 8s linear infinite;
+            pointer-events: none;
+        }
+
+        .aura-ring:nth-child(2) {
+            width: 280px;
+            height: 410px;
+            animation-duration: 12s;
+            animation-direction: reverse;
+            border-color: rgba(0, 255, 128, 0.1);
+        }
+
+        @keyframes auraSpin {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* Partículas ao redor do Alien */
+        .orbit-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--verde-alien);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: orbitFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes orbitFloat {
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: translate(0, 0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(20px, -30px);
+            }
+        }
+
+        /* ======= SEÇÃO DAS 3 MENTES ======= */
+        .minds-triad {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            animation: slideUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mind-card {
+            background: linear-gradient(145deg, #0a0a15 0%, #050510 100%);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 30px 22px 22px;
+            width: 170px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .mind-card::before {
+            content: '';
+            position: absolute;
+            top: -80%;
+            left: -80%;
+            width: 260%;
+            height: 260%;
+            background: radial-gradient(circle, var(--glow-color, rgba(0, 255, 128, 0.2)) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 0;
+        }
+
+        .mind-card:hover::before {
+            opacity: 1;
+        }
+        .mind-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--glow-color, rgba(0, 255, 128, 0.6));
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 40px var(--glow-color, rgba(0, 255, 128, 0.2));
+        }
+        .mind-card:active {
+            transform: scale(0.95);
+        }
+
+        .mind-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .mind-avatar {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            animation: mindPulse 2.5s ease-in-out infinite;
+            display: block;
+        }
+
+        .mind-card:nth-child(1) .mind-avatar {
+            animation-delay: 0s;
+        }
+        .mind-card:nth-child(2) .mind-avatar {
+            animation-delay: 0.5s;
+        }
+        .mind-card:nth-child(3) .mind-avatar {
+            animation-delay: 1s;
+        }
+
+        @keyframes mindPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .mind-name {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .mind-role {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        /* Cores específicas */
+        .mind-ben {
+            --glow-color: rgba(0, 255, 128, 0.35);
+        }
+        .mind-ben .mind-name {
+            color: #00ff80;
+        }
+        .mind-ben .mind-role {
+            color: #80c0a0;
+        }
+
+        .mind-bellicus {
+            --glow-color: rgba(255, 51, 51, 0.35);
+        }
+        .mind-bellicus .mind-name {
+            color: #ff3333;
+        }
+        .mind-bellicus .mind-role {
+            color: #ff8888;
+        }
+
+        .mind-serena {
+            --glow-color: rgba(68, 136, 255, 0.35);
+        }
+        .mind-serena .mind-name {
+            color: #4488ff;
+        }
+        .mind-serena .mind-role {
+            color: #88bbff;
+        }
+
+        /* Indicador de voto */
+        .vote-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--glow-color, rgba(0, 255, 128, 0.5));
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+            z-index: 2;
+            transition: all 0.3s;
+        }
+
+        /* ======= PAINEL DE CONSENSO ======= */
+        .consensus-panel {
+            background: linear-gradient(145deg, rgba(10, 10, 20, 0.9) 0%, rgba(5, 5, 15, 0.95) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 30px 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(20px);
+            animation: slideUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.4s both;
+        }
+
+        .panel-title {
+            text-align: center;
+            color: #fff;
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .panel-title .icon {
+            font-size: 1.3rem;
+        }
+
+        /* Barras de progresso */
+        .progress-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-label {
+            width: 90px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .progress-label.ben {
+            color: #00ff80;
+        }
+        .progress-label.bellicus {
+            color: #ff3333;
+        }
+        .progress-label.serena {
+            color: #4488ff;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 20px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+        }
+
+        .fill-ben {
+            background: linear-gradient(90deg, #003322, #00ff80);
+            box-shadow: 0 0 15px rgba(0, 255, 128, 0.4);
+        }
+        .fill-bellicus {
+            background: linear-gradient(90deg, #330000, #ff3333);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+        }
+        .fill-serena {
+            background: linear-gradient(90deg, #001133, #4488ff);
+            box-shadow: 0 0 15px rgba(68, 136, 255, 0.4);
+        }
+
+        .progress-count {
+            width: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+        }
+
+        .threshold-line {
+            position: relative;
+            height: 20px;
+            margin: 15px 0 20px;
+        }
+
+        .threshold-marker {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            color: var(--dourado);
+            opacity: 0.8;
+        }
+
+        .threshold-dashed {
+            position: absolute;
+            top: -5px;
+            height: 30px;
+            border-left: 1px dashed rgba(255, 204, 0, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+        .btn-reset:hover {
+            border-color: #fff;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-action {
+            background: transparent;
+            border: 2px solid var(--verde-alien);
+            color: var(--verde-alien);
+        }
+        .btn-action:hover {
+            background: rgba(0, 255, 128, 0.1);
+            box-shadow: 0 0 30px rgba(0, 255, 128, 0.3);
+        }
+        .btn-action:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Status */
+        .status-display {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            min-height: 24px;
+            transition: all 0.4s;
+            font-weight: 600;
+        }
+
+        /* ======= TOOLTIP DE PODERES ======= */
+        .powers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+            animation: slideUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.6s both;
+        }
+
+        .power-tile {
+            background: linear-gradient(145deg, rgba(10, 10, 20, 0.8) 0%, rgba(5, 5, 15, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .power-tile:hover {
+            background: rgba(0, 255, 128, 0.08);
+            border-color: rgba(0, 255, 128, 0.4);
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .power-icon {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .power-label {
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        /* ======= EPISÓDIO DE REFERÊNCIA ======= */
+        .reference-box {
+            background: linear-gradient(145deg, rgba(10, 10, 20, 0.85) 0%, rgba(5, 5, 15, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 30px;
+            animation: slideUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.8s both;
+        }
+
+        .ref-title {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--dourado);
+            margin-bottom: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .ref-quote {
+            font-size: 1rem;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            line-height: 1.6;
+            padding: 10px;
+            border-left: 3px solid var(--verde-alien);
+            border-right: 3px solid var(--verde-alien);
+            margin: 10px 0;
+        }
+
+        /* ======= TOAST / NOTIFICAÇÃO FLUTUANTE ======= */
+        .toast {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid var(--verde-alien);
+            border-radius: 50px;
+            padding: 14px 30px;
+            color: #fff;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            font-weight: 600;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            box-shadow: 0 0 40px rgba(0, 255, 128, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(5px);
+        }
+
+        /* ======= PARTÍCULA DE MOUSE ======= */
+        .cursor-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 998;
+            width: 6px;
+            height: 6px;
+            background: var(--verde-alien);
+            border-radius: 50%;
+            animation: particlePop 0.7s ease-out forwards;
+        }
+
+        @keyframes particlePop {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(3) translateY(-20px);
+            }
+        }
+
+        /* ======= FOOTER ======= */
+        .footer {
+            text-align: center;
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            animation: fadeIn 2s ease-out 1s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ======= RESPONSIVO ======= */
+        @media (max-width: 600px) {
+            .minds-triad {
+                gap: 12px;
+            }
+            .mind-card {
+                width: 100px;
+                padding: 20px 12px 16px;
+                border-radius: 18px;
+            }
+            .mind-avatar {
+                font-size: 2rem;
+            }
+            .mind-name {
+                font-size: 0.8rem;
+            }
+            .mind-role {
+                font-size: 0.5rem;
+            }
+            .alien-figure {
+                width: 160px;
+                height: 260px;
+            }
+            .progress-label {
+                width: 55px;
+                font-size: 0.55rem;
+            }
+            .btn {
+                font-size: 0.6rem;
+                padding: 10px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starCanvas"></canvas>
+
+    <!-- TOAST DE NOTIFICAÇÃO -->
+    <div class="toast" id="toast"></div>
+
+    <div class="universe">
+
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <div class="omnitrix-icon">
+                <svg viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="28" fill="none" stroke="#00ff80" stroke-width="3"/>
+                    <circle cx="30" cy="30" r="20" fill="none" stroke="#00ff80" stroke-width="1.5" opacity="0.6"/>
+                    <circle cx="30" cy="30" r="8" fill="#00ff80">
+                        <animate attributeName="r" values="7;10;7" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <line x1="30" y1="2" x2="30" y2="10" stroke="#00ff80" stroke-width="1.5"/>
+                    <line x1="30" y1="50" x2="30" y2="58" stroke="#00ff80" stroke-width="1.5"/>
+                    <line x1="2" y1="30" x2="10" y2="30" stroke="#00ff80" stroke-width="1.5"/>
+                    <line x1="50" y1="30" x2="58" y2="30" stroke="#00ff80" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <h1>ALIEN X</h1>
+                <span class="species">CELESTIALSAPIEN</span>
+            </div>
+        </div>
+
+        <!-- ===== FIGURA DO ALIEN X ===== -->
+        <div class="alien-showcase">
+            <div class="aura-ring"></div>
+            <div class="aura-ring"></div>
+            <div class="alien-figure" id="alienFigure" title="Clique para interagir">
+                <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="bodyGrad" cx="50%" cy="40%">
+                            <stop offset="0%" stop-color="#1a1a2e"/>
+                            <stop offset="100%" stop-color="#050510"/>
+                        </radialGradient>
+                        <radialGradient id="eyeGlow" cx="50%" cy="50%">
+                            <stop offset="0%" stop-color="#00ff80"/>
+                            <stop offset="60%" stop-color="#006633"/>
+                            <stop offset="100%" stop-color="#001100"/>
+                        </radialGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Corpo -->
+                    <ellipse cx="100" cy="210" rx="55" ry="75" fill="url(#bodyGrad)" stroke="#111" stroke-width="1"/>
+                    <!-- Detalhes estelares no corpo -->
+                    <circle cx="85" cy="190" r="1.5" fill="white" opacity="0.8">
+                        <animate attributeName="opacity" values="0.8;0.2;0.8" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="115" cy="230" r="1" fill="white" opacity="0.6">
+                        <animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="78" cy="250" r="1.8" fill="white" opacity="0.7">
+                        <animate attributeName="opacity" values="0.7;0.15;0.7" dur="4s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="125" cy="175" r="1.2" fill="white" opacity="0.5">
+                        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="95" cy="270" r="0.8" fill="white" opacity="0.4"/>
+                    <circle cx="108" cy="150" r="1" fill="white" opacity="0.6"/>
+                    <circle cx="68" cy="215" r="1.3" fill="white" opacity="0.55"/>
+
+                    <!-- Cabeça -->
+                    <ellipse cx="100" cy="90" rx="45" ry="48" fill="url(#bodyGrad)" stroke="#111" stroke-width="1"/>
+
+                    <!-- Olhos com glow -->
+                    <ellipse cx="78" cy="85" rx="13" ry="15" fill="url(#eyeGlow)" filter="url(#glow)">
+                        <animate attributeName="ry" values="15;12;15" dur="3.5s" repeatCount="indefinite"/>
+                    </ellipse>
+                    <ellipse cx="122" cy="85" rx="13" ry="15" fill="url(#eyeGlow)" filter="url(#glow)">
+                        <animate attributeName="ry" values="15;13;15" dur="3.5s" repeatCount="indefinite" begin="0.3s"/>
+                    </ellipse>
+                    <!-- Pupilas -->
+                    <circle cx="78" cy="85" r="4" fill="#001100"/>
+                    <circle cx="122" cy="85" r="4" fill="#001100"/>
+                    <!-- Reflexo -->
+                    <circle cx="80" cy="82" r="2.5" fill="white" opacity="0.7"/>
+                    <circle cx="124" cy="82" r="2.5" fill="white" opacity="0.7"/>
+
+                    <!-- Chifres cósmicos -->
+                    <path d="M 65 50 L 42 18 L 55 12 L 75 45" fill="url(#bodyGrad)" stroke="#111" stroke-width="1"/>
+                    <path d="M 135 50 L 158 18 L 145 12 L 125 45" fill="url(#bodyGrad)" stroke="#111" stroke-width="1"/>
+
+                    <!-- Omnitrix no peito -->
+                    <circle cx="100" cy="155" r="16" fill="#0a0a0a" stroke="#00ff80" stroke-width="2.5" filter="url(#glow)"/>
+                    <circle cx="100" cy="155" r="7" fill="#00ff80" opacity="0.9">
+                        <animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.9;0.5;0.9" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- ===== AS 3 MENTES ===== -->
+        <div class="minds-triad">
+            <div class="mind-card mind-ben" onclick="vote('ben')" id="cardBen">
+                <span class="vote-badge" id="badgeBen">0</span>
+                <span class="mind-avatar">🧠</span>
+                <div class="mind-name">BEN</div>
+                <div class="mind-role">Voz da Razão</div>
+            </div>
+            <div class="mind-card mind-bellicus" onclick="vote('bellicus')" id="cardBellicus">
+                <span class="vote-badge" id="badgeBellicus">0</span>
+                <span class="mind-avatar">🔥</span>
+                <div class="mind-name">BELLICUS</div>
+                <div class="mind-role">Voz da Ira</div>
+            </div>
+            <div class="mind-card mind-serena" onclick="vote('serena')" id="cardSerena">
+                <span class="vote-badge" id="badgeSerena">0</span>
+                <span class="mind-avatar">💙</span>
+                <div class="mind-name">SERENA</div>
+                <div class="mind-role">Voz do Amor</div>
+            </div>
+        </div>
+
+        <!-- ===== PAINEL DO CONSENSO ===== -->
+        <div class="consensus-panel">
+            <div class="panel-title">
+                <span class="icon">⚖️</span> CONSENSO CÓSMICO <span class="icon">⚖️</span>
+            </div>
+
+            <div class="progress-group">
+                <div class="progress-item">
+                    <span class="progress-label ben">BEN</span>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-ben" id="fillBen" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-count" id="countBen">0</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label bellicus">BELLICUS</span>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-bellicus" id="fillBellicus" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-count" id="countBellicus">0</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label serena">SERENA</span>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-serena" id="fillSerena" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-count" id="countSerena">0</span>
+                </div>
+            </div>
+
+            <div class="threshold-line">
+                <div class="threshold-marker" style="left: 70%;">⭐ META: 5</div>
+                <div class="threshold-dashed" style="left: 70%;"></div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-reset" onclick="resetAll()">⟳ Resetar</button>
+                <button class="btn btn-action" id="btnAct" disabled onclick="triggerAction()">⚡ AÇÃO CÓSMICA</button>
+            </div>
+
+            <div class="status-display" id="statusText" style="color: #ff4444;">🔒 AS MENTES DISCORDAM...</div>
+        </div>
+
+        <!-- ===== PODERES ===== -->
+        <div class="powers-grid">
+            <div class="power-tile" onclick="usePower('realidade')">
+                <span class="power-icon">🌀</span>
+                <span class="power-label">Alterar Realidade</span>
+            </div>
+            <div class="power-tile" onclick="usePower('tempo')">
+                <span class="power-icon">⏳</span>
+                <span class="power-label">Manipular Tempo</span>
+            </div>
+            <div class="power-tile" onclick="usePower('espaco')">
+                <span class="power-icon">🪐</span>
+                <span class="power-label">Dobrar Espaço</span>
+            </div>
+            <div class="power-tile" onclick="usePower('telepatia')">
+                <span class="power-icon">💭</span>
+                <span class="power-label">Telepatia Cósmica</span>
+            </div>
+            <div class="power-tile" onclick="usePower('materia')">
+                <span class="power-icon">⚛️</span>
+                <span class="power-label">Transmutação</span>
+            </div>
+            <div class="power-tile" onclick="usePower('universo')">
+                <span class="power-icon">🌌</span>
+                <span class="power-label">Recriar Universo</span>
+            </div>
+        </div>
+
+        <!-- ===== REFERÊNCIA AO EPISÓDIO ===== -->
+        <div class="reference-box">
+            <div class="ref-title">📺 REFERÊNCIA: BEN 10: ALIEN FORCE</div>
+            <div class="ref-quote">
+                "Alien X pode fazer qualquer coisa. <br> 
+                <strong style="color:#00ff80;">Literalmente qualquer coisa.</strong><br>
+                Mas Ben precisa convencer Bellicus e Serena a concordarem."
+            </div>
+            <div style="text-align:center;font-size:0.6rem;letter-spacing:1px;color:rgba(255,255,255,0.4);margin-top:8px;">
+                Temporada 1 · Episódio 13 · "X = Ben + 2"
+            </div>
+        </div>
+
+        <div class="footer">
+            🌌 SITE FICTÍCIO · ALIEN X, BEN 10, OMNITRIX SÃO MARCAS REGISTRADAS DA CARTOON NETWORK / WARNER BROS. DISCOVERY<br>
+            ESTE SITE NÃO TEM FINS COMERCIAIS · PROJETO EDUCACIONAL
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // CANVAS: ESTRELAS + NEBULOSA + CONSTELAÇÕES
+        // ============================================
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        const STAR_COUNT = 200;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initStars();
+        });
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2 + 0.5,
+                    alpha: Math.random(),
+                    alphaSpeed: (Math.random() * 0.02 + 0.005) * (Math.random() > 0.5 ? 1 : -1),
+                    maxAlpha: Math.random() * 0.7 + 0.3,
+                    minAlpha: Math.random() * 0.2,
+                    color: Math.random() > 0.8 ?
+                        `hsl(${Math.random()*60+160}, 100%, 80%)` // verde/azul estelar
+                        :
+                        'white',
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Nebulosa sutil
+            const nebulaGrad = ctx.createRadialGradient(width * 0.4, height * 0.45, 0, width * 0.4, height * 0.45, width *
+                0.6);
+            nebulaGrad.addColorStop(0, 'rgba(0,255,128,0.015)');
+            nebulaGrad.addColorStop(0.5, 'rgba(0,100,50,0.005)');
+            nebulaGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = nebulaGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Estrelas
+            stars.forEach(star => {
+                star.alpha += star.alphaSpeed;
+                if (star.alpha > star.maxAlpha || star.alpha < star.minAlpha) {
+                    star.alphaSpeed *= -1;
+                }
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = star.color;
+                ctx.globalAlpha = star.alpha;
+                ctx.fill();
+                if (star.radius > 1.2 && star.alpha > 0.6) {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = star.color;
+                    ctx.globalAlpha = star.alpha * 0.15;
+                    ctx.fill();
+                }
+            });
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(drawStars);
+        }
+
+        resizeCanvas();
+        initStars();
+        drawStars();
+
+        // ============================================
+        // LÓGICA DE VOTAÇÃO E CONSENSO
+        // ============================================
+        const CONSENSUS_TARGET = 5;
+        let votes = { ben: 0, bellicus: 0, serena: 0 };
+
+        function vote(personality) {
+            votes[personality] += 1;
+            updateUI();
+            flashCard(personality);
+            checkConsensus();
+        }
+
+        function updateUI() {
+            // Badges
+            document.getElementById('badgeBen').textContent = votes.ben;
+            document.getElementById('badgeBellicus').textContent = votes.bellicus;
+            document.getElementById('badgeSerena').textContent = votes.serena;
+
+            // Barras
+            const maxVal = Math.max(votes.ben, votes.bellicus, votes.serena, CONSENSUS_TARGET);
+            document.getElementById('fillBen').style.width = (votes.ben / maxVal * 100) + '%';
+            document.getElementById('fillBellicus').style.width = (votes.bellicus / maxVal * 100) + '%';
+            document.getElementById('fillSerena').style.width = (votes.serena / maxVal * 100) + '%';
+
+            // Contadores
+            document.getElementById('countBen').textContent = votes.ben;
+            document.getElementById('countBellicus').textContent = votes.bellicus;
+            document.getElementById('countSerena').textContent = votes.serena;
+        }
+
+        function flashCard(personality) {
+            const map = { ben: 'cardBen', bellicus: 'cardBellicus', serena: 'cardSerena' };
+            const card = document.getElementById(map[personality]);
+            card.style.transform = 'scale(1.12)';
+            card.style.transition = 'transform 0.2s cubic-bezier(0.23,1,0.32,1)';
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 250);
+        }
+
+        function checkConsensus() {
+            const minVotes = Math.min(votes.ben, votes.bellicus, votes.serena);
+            const statusEl = document.getElementById('statusText');
+            const btnAct = document.getElementById('btnAct');
+            const alienFig = document.getElementById('alienFigure');
+
+            if (minVotes >= CONSENSUS_TARGET) {
+                statusEl.style.color = '#00ff80';
+                statusEl.textContent = '🌟 CONSENSO ATINGIDO! ALIEN X PODE AGIR! 🌟';
+                btnAct.disabled = false;
+                btnAct.style.borderColor = '#00ff80';
+                btnAct.style.color = '#00ff80';
+                btnAct.style.boxShadow = '0 0 30px rgba(0,255,128,0.4)';
+                alienFig.style.filter = 'drop-shadow(0 0 70px rgba(0,255,128,0.8))';
+                alienFig.style.animation = 'cosmicFloat 1.5s ease-in-out infinite';
+                showToast('🌟 CONSENSO CÓSMICO ATINGIDO! O UNIVERSO TREME! 🌟');
+            } else if (minVotes >= 3) {
+                statusEl.style.color = '#ffcc00';
+                statusEl.textContent = '⚡ AS MENTES ESTÃO SE ALINHANDO...';
+                btnAct.disabled = true;
+                btnAct.style.borderColor = 'rgba(255,255,255,0.3)';
+                btnAct.style.color = 'rgba(255,255,255,0.4)';
+                btnAct.style.boxShadow = 'none';
+                alienFig.style.filter = 'drop-shadow(0 0 40px rgba(0,255,128,0.5))';
+            } else {
+                statusEl.style.color = '#ff4444';
+                statusEl.textContent = '🔒 AS MENTES DISCORDAM... CONFLITO INTERNO';
+                btnAct.disabled = true;
+                btnAct.style.borderColor = 'rgba(255,255,255,0.2)';
+                btnAct.style.color = 'rgba(255,255,255,0.35)';
+                btnAct.style.boxShadow = 'none';
+                alienFig.style.filter = 'drop-shadow(0 0 25px rgba(0,255,128,0.3))';
+            }
+        }
+
+        function resetAll() {
+            votes = { ben: 0, bellicus: 0, serena: 0 };
+            updateUI();
+            checkConsensus();
+            document.getElementById('alienFigure').style.animation = 'cosmicFloat 4s ease-in-out infinite';
+            document.getElementById('alienFigure').style.filter = 'drop-shadow(0 0 25px rgba(0,255,128,0.3))';
+            showToast('🔄 VOTOS RESETADOS · AS MENTES SE ACALMARAM');
+        }
+
+        function triggerAction() {
+            const minVotes = Math.min(votes.ben, votes.bellicus, votes.serena);
+            if (minVotes < CONSENSUS_TARGET) return;
+
+            const actions = [
+                '💥 ALIEN X ALTERA A REALIDADE!',
+                '⏰ O TEMPO É CONGELADO E REINICIADO!',
+                '🪐 O ESPAÇO SE DOBRA À VONTADE DE ALIEN X!',
+                '🌌 UM NOVO UNIVERSO É CRIADO NUM PISCAR DE OLHOS!',
+                '🧬 A MATÉRIA SE REORGANIZA CONFORME O CONSENSO!',
+            ];
+            const action = actions[Math.floor(Math.random() * actions.length)];
+            showToast(action);
+
+            // Efeito visual intenso
+            const body = document.body;
+            body.style.transition = 'background 0.3s';
+            body.style.background = '#001a0a';
+            setTimeout(() => { body.style.background = ''; }, 600);
+
+            // Partículas extras
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    spawnParticle(
+                        window.innerWidth / 2 + (Math.random() - 0.5) * 400,
+                        window.innerHeight / 2 + (Math.random() - 0.5) * 400,
+                        12
+                    );
+                }, i * 20);
+            }
+        }
+
+        function usePower(power) {
+            const minVotes = Math.min(votes.ben, votes.bellicus, votes.serena);
+            if (minVotes < CONSENSUS_TARGET) {
+                showToast('🔒 CONSENSO INSUFICIENTE! AS MENTES PRECISAM CONCORDAR.');
+                return;
+            }
+
+            const powerMessages = {
+                realidade: '🌀 REALIDADE ALTERADA! O PRÓPRIO TECIDO DO EXISTIR SE MODIFICA.',
+                tempo: '⏳ FLUXO TEMPORAL MANIPULADO! PASSADO, PRESENTE E FUTURO SE MISTURAM.',
+                espaco: '🪐 ESPAÇO DOBRADO! DISTÂNCIAS CÓSMICAS SE TORNAM IRRELEVANTES.',
+                telepatia: '💭 TELEPATIA CÓSMICA! TODAS AS MENTES DO UNIVERSO SE CONECTAM.',
+                materia: '⚛️ TRANSMUTAÇÃO COMPLETA! A MATÉRIA SE REORGANIZA AO SEU COMANDO.',
+                universo: '🌌 UNIVERSO RECRIADO! UM NOVO COSMOS SURGE DO PENSAMENTO DE ALIEN X.',
+            };
+
+            showToast(powerMessages[power] || '✨ PODER CÓSMICO MANIFESTADO!');
+            spawnParticle(window.innerWidth / 2, window.innerHeight / 2, 20);
+        }
+
+        // ============================================
+        // TOAST DE NOTIFICAÇÃO
+        // ============================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // ============================================
+        // PARTÍCULAS AO CLICAR NO ALIEN
+        // ============================================
+        document.getElementById('alienFigure').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            for (let i = 0; i < 15; i++) {
+                spawnParticle(
+                    cx + (Math.random() - 0.5) * 160,
+                    cy + (Math.random() - 0.5) * 200,
+                    Math.random() * 6 + 3
+                );
+            }
+            const alienQuotes = [
+                '👽 ...',
+                '🌠 As estrelas me obedecem.',
+                '💚 O Omnitrix pulsa com poder.',
+                '🪐 Eu sou a vontade do cosmos.',
+                '⚡ A realidade é minha para moldar.',
+            ];
+            showToast(alienQuotes[Math.floor(Math.random() * alienQuotes.length)]);
+        });
+
+        function spawnParticle(x, y, size) {
+            const particle = document.createElement('div');
+            particle.className = 'cursor-particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 700);
+        }
+
+        // ============================================
+        // RASTRO DE MOUSE
+        // ============================================
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.7) {
+                spawnParticle(e.clientX, e.clientY, Math.random() * 4 + 2);
+            }
+        });
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+        updateUI();
+        checkConsensus();
+    </script>
+</body>
+</html>
